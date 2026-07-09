@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore Live 2-Up Pro (Universale)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        h1 {
+            font-size: 22px;
+            text-align: center;
+            color: #38bdf8;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        .section {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #334155;
+        }
+        .section-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #94a3b8;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .input-field {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+        input, select {
+            padding: 12px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: #0f172a;
+            color: #fff;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 15px;
+        }
+        .badge {
+            background: #334155;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+        .result-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        .highlight-stake {
+            font-size: 18px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+        .highlight-loss {
+            font-weight: bold;
+            color: #ef4444;
+        }
+        .highlight-saving {
+            font-weight: bold;
+            color: #4ade80;
+        }
+        .instruction-banner {
+            background-color: #1e1b4b;
+            border-left: 4px solid #818cf8;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #e0e7ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>2-Up Live Calculator</h1>
+
+        <!-- Sezione 1: Scommessa Iniziale + Note -->
+        <div class="section">
+            <div class="section-title">1. Scommessa Iniziale</div>
+            <div class="input-field" style="margin-bottom: 15px;">
+                <label for="betNote">Cosa hai puntato? (Note promemoria)</label>
+                <input type="text" id="betNote" value="X2 su Sportmarket" placeholder="Es. X2 su Sportmarket" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="initialStake">Puntata (€)</label>
+                    <input type="number" id="initialStake" value="484.21" step="0.01" oninput="calculate()">
+                </div>
+                <div class="input-field">
+                    <label for="initialOdds">Quota Scommessa</label>
+                    <input type="number" id="initialOdds" value="2.515" step="0.001" oninput="calculate()">
+                </div>
+            </div>
+            <div class="result-row">
+                <span>Ritorno Totale Scommessa:</span>
+                <span id="totalReturnDisplay" class="badge">1217.79 €</span>
+            </div>
+        </div>
+
+        <!-- Sezione 2: Copertura Live -->
+        <div class="section">
+            <div class="section-title">2. Copertura Live</div>
+            <div class="input-field" style="margin-bottom: 15px;">
+                <label for="coverMethod">Cosa vuoi fare adesso?</label>
+                <select id="coverMethod" onchange="toggleFields()">
+                    <option value="back">Puntare Live (quota Back)</option>
+                    <option value="lay">Bancare Live (quota Lay)</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <div class="input-field">
+                    <label id="liveOddsLabel" for="liveOdds">Quota Live dell'1 (Squadra Puntata)</label>
+                    <input type="number" id="liveOdds" placeholder="es. 1.35" step="0.01" oninput="calculate()">
+                </div>
+                <div class="input-field" id="commField" style="display: none;">
+                    <label for="commission">Commissione Exchange (%)</label>
+                    <input type="number" id="commission" value="4.5" step="0.1" oninput="calculate()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Risultati in tempo reale -->
+        <div class="result-box">
+            <div class="section-title" id="resultBoxTitle" style="margin-bottom: 12px; border:none;">Risultati (Punta)</div>
+            <div class="result-row" style="margin-bottom: 12px;">
+                <span id="stakeTypeLabel">Puntata Live da fare:</span>
+                <span id="liveStakeDisplay" class="highlight-stake">- €</span>
+            </div>
+            <div class="result-row" id="liabilityRow" style="margin-bottom: 12px; display: none;">
+                <span>Responsabilità Exchange:</span>
+                <span id="liabilityDisplay" style="font-weight: bold; color: #f97316;">- €</span>
+            </div>
+            <div class="result-row" style="margin-bottom: 12px;">
+                <span>Perdita Totale Copertura:</span>
+                <span id="netLossDisplay" class="highlight-loss">- €</span>
+            </div>
+            <div class="result-row">
+                <span>Risparmio (Recupero):</span>
+                <span id="savingDisplay" class="highlight-saving">- €</span>
+            </div>
+            
+            <!-- Banner d'Istruzioni Dinamico -->
+            <div id="instructionBanner" class="instruction-banner" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleFields() {
+            const method = document.getElementById('coverMethod').value;
+            const commField = document.getElementById('commField');
+            const liabilityRow = document.getElementById('liabilityRow');
+            const liveOddsLabel = document.getElementById('liveOddsLabel');
+            const stakeTypeLabel = document.getElementById('stakeTypeLabel');
+            const resultBoxTitle = document.getElementById('resultBoxTitle');
+
+            if (method === 'lay') {
+                commField.style.display = 'flex';
+                liabilityRow.style.display = 'flex';
+                liveOddsLabel.innerText = "Quota Live Banca X2";
+                stakeTypeLabel.innerText = "Bancata Live da fare:";
+                resultBoxTitle.innerText = "Risultati (Banca Exchange)";
+            } else {
+                commField.style.display = 'none';
+                liabilityRow.style.display = 'none';
+                liveOddsLabel.innerText = "Quota Live dell'1 (Squadra Puntata)";
+                stakeTypeLabel.innerText = "Puntata Live da fare:";
+                resultBoxTitle.innerText = "Risultati (Punta Bookmaker)";
+            }
+            calculate();
+        }
+
+        function calculate() {
+            const initialStake = parseFloat(document.getElementById('initialStake').value) || 0;
+            const initialOdds = parseFloat(document.getElementById('initialOdds').value) || 0;
+            const liveOdds = parseFloat(document.getElementById('liveOdds').value) || 0;
+            const method = document.getElementById('coverMethod').value;
+            const commission = parseFloat(document.getElementById('commission').value) || 0;
+            const betNote = document.getElementById('betNote').value || "tua scommessa iniziale";
+
+            const totalReturn = initialStake * initialOdds;
+            document.getElementById('totalReturnDisplay').innerText = totalReturn.toFixed(2) + ' €';
+
+            const instructionBanner = document.getElementById('instructionBanner');
+
+            if (liveOdds > 1) {
+                instructionBanner.style.display = 'block';
+                if (method === 'back') {
+                    // Calcolo PUNTA
+                    const liveStake = totalReturn / liveOdds;
+                    const totalSpent = initialStake + liveStake;
+                    const netLoss = totalSpent - totalReturn;
+                    const saving = initialStake - netLoss;
+
+                    document.getElementById('liveStakeDisplay').innerText = liveStake.toFixed(2) + ' €';
+                    document.getElementById('netLossDisplay').innerText = '-' + netLoss.toFixed(2) + ' €';
+                    document.getElementById('savingDisplay').innerText = '+' + saving.toFixed(2) + ' €';
+                    
+                    // Testo d'istruzione per PUNTA
+                    instructionBanner.innerHTML = `<strong>Azione Live:</strong> Vai sul bookmaker e <strong>PUNTA ${liveStake.toFixed(2)} €</strong> sulla vittoria della Squadra 1 a quota <strong>${liveOdds.toFixed(2)}</strong> per annullare e coprire il tuo <em>"${betNote}"</em>.`;
+                } else {
+                    // Calcolo BANCA (con commissione inserita)
+                    const commDec = commission / 100;
+                    const layStake = totalReturn / (liveOdds - commDec);
+                    const liability = layStake * (liveOdds - 1);
+                    
+                    const netLoss = (initialStake + liability) - totalReturn;
+                    const saving = initialStake - netLoss;
+
+                    document.getElementById('liveStakeDisplay').innerText = layStake.toFixed(2) + ' €';
+                    document.getElementById('liabilityDisplay').innerText = liability.toFixed(2) + ' €';
+                    document.getElementById('netLossDisplay').innerText = '-' + netLoss.toFixed(2) + ' €';
+                    document.getElementById('savingDisplay').innerText = '+' + saving.toFixed(2) + ' €';
+
+                    // Testo d'istruzione per BANCA
+                    instructionBanner.innerHTML = `<strong>Azione Live:</strong> Vai su Betfair/Smarkets e <strong>BANCA ${layStake.toFixed(2)} €</strong> sull'X2 a quota <strong>${liveOdds.toFixed(2)}</strong> (rischiando una responsabilità di ${liability.toFixed(2)} €) per annullare e coprire il tuo <em>"${betNote}"</em>.`;
+                }
+            } else {
+                document.getElementById('liveStakeDisplay').innerText = '- €';
+                document.getElementById('liabilityDisplay').innerText = '- €';
+                document.getElementById('netLossDisplay').innerText = '- €';
+                document.getElementById('savingDisplay').innerText = '- €';
+                instructionBanner.style.display = 'none';
+            }
+        }
+        calculate();
+    </script>
+</body>
+</html>
